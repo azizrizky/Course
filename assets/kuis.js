@@ -1,6 +1,11 @@
 /* ============================================================
    DAFTAR KUIS — menu "Quiz" di dasbor Lab Petualang
    ------------------------------------------------------------
+   Nilai ke Google Sheet:
+   sheetApi : URL Aplikasi web Apps Script penerima nilai (…/exec), kode di tools/kuis-sheet.gs.
+              Jika diisi, setiap kuis yang selesai langsung terkirim ke Google Sheet guru.
+   sheetUrl : tautan Google Sheet "Nilai Quiz – Lab Petualang" (tombol 📗 di menu Quiz guru).
+
    Menambah kuis baru:
    1. Simpan file kuisnya di folder  quiz/  (mis. quiz/zat-dan-perubahannya.html)
    2. Tambahkan satu objek baru di daftar di bawah ini.
@@ -13,6 +18,11 @@
          Jika kosong, kuis berjalan langsung di situs ini dan nilai
          tersimpan di perangkat tempat siswa mengerjakan.
    ============================================================ */
+window.KUIS_SHEET = {
+  sheetApi: '',
+  sheetUrl: 'https://docs.google.com/spreadsheets/d/1gVrNV7velgfcwGBrvGKeezyEkVfqhNC5Ryn3XbXwrk0/edit'
+};
+
 window.KUIS_LIST = [
   {
     id: 'gerak-dan-gaya',

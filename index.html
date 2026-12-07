@@ -5687,12 +5687,13 @@ function renderQuiz(){
       <div class="bd"><h4>${q.bab ? `<small class="babn">BAB ${q.bab} · ${esc(q.materi)}</small>` : ''}${esc(q.judul)}</h4><p>${esc(q.desc)}</p>
       <div class="qz-meta"><span>📋 ${q.soal} soal</span><span>⏱️ ${esc(q.waktu)}</span><span>⚠️ maks. ${q.maxPel} pelanggaran</span></div>
       <div class="tags">${q.subs.map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>
-      <div class="act"><button class="btn sm amber" data-qopen="${q.id}">▶ Mulai Kuis</button><button class="btn sm cyan" data-qshare="${q.id}" data-role="guru">🔗 Bagikan</button><button class="btn sm ghost" data-qrekap="${q.id}" data-role="guru">📊 Rekap nilai</button></div></div></div>`).join('')}
+      <div class="act"><button class="btn sm amber" data-qopen="${q.id}">▶ Mulai Kuis</button><button class="btn sm cyan" data-qshare="${q.id}" data-role="guru">🔗 Bagikan</button><button class="btn sm ghost" data-qrekap="${q.id}" data-role="guru">📊 Rekap nilai</button>${(window.KUIS_SHEET||{}).sheetUrl ? `<button class="btn sm" data-qsheet="1" data-role="guru">📗 Google Sheet</button>` : ''}</div></div></div>`).join('')}
       <div class="qz-soon"><div><b>➕</b><span style="font-weight:800">Kuis berikutnya segera hadir</span><br><small>Kuis baru akan muncul di sini, dikelompokkan per kelas.</small></div></div></div>`;
   $$('#pg-quiz [data-qk]').forEach(b => b.onclick = () => { store.set('lab_quiz_k', b.dataset.qk); SFX.click(); renderQuiz(); });
   $$('#pg-quiz [data-qopen]').forEach(b => b.onclick = () => { SFX.click(); const q = KUIS.find(x => x.id === b.dataset.qopen); const w = window.open(quizURL(q), '_blank'); if(!w) location.href = quizURL(q); });
   $$('#pg-quiz [data-qshare]').forEach(b => b.onclick = () => shareQuiz(b.dataset.qshare));
   $$('#pg-quiz [data-qrekap]').forEach(b => b.onclick = () => rekapQuiz(b.dataset.qrekap));
+  $$('#pg-quiz [data-qsheet]').forEach(b => b.onclick = () => window.open(window.KUIS_SHEET.sheetUrl, '_blank'));
   bindCommon($('#pg-quiz'));
 }
 function shareQuiz(id){
@@ -5702,7 +5703,7 @@ function shareQuiz(id){
   $('#guideBox').innerHTML = `<div class="gbar" style="margin-top:0"><h3 style="margin:0">🔗 Bagikan ${esc(q.judul)} ke siswa</h3><div class="sp"></div><button class="btn sm ghost" id="gClose">✕ Tutup</button></div>
     <div style="display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center"><div style="background:#fff;border-radius:18px;padding:10px;width:260px">${qr}</div>
     <div><p style="font-weight:700">Siswa scan QR ini atau membuka tautan berikut di HP/laptop, lalu menulis nama &amp; kelas:</p><input class="inp" value="${esc(url)}" readonly onclick="this.select()">
-    <div class="gbar"><button class="btn" id="shCopy">📋 Salin tautan</button></div><p class="muted" style="font-size:13px">${q.gas ? 'Kuis terhubung ke Google Apps Script: nilai semua siswa masuk ke spreadsheet guru.' : 'Nilai tersimpan di perangkat tempat siswa mengerjakan. Minta siswa menunjukkan layar hasil, atau gunakan 📊 Rekap nilai bila siswa mengerjakan di perangkat sekolah ini.'}</p></div></div>`;
+    <div class="gbar"><button class="btn" id="shCopy">📋 Salin tautan</button></div><p class="muted" style="font-size:13px">${q.gas || (window.KUIS_SHEET||{}).sheetApi ? 'Nilai semua siswa otomatis masuk ke Google Sheet guru (📗 Google Sheet).' : 'Nilai tersimpan di perangkat tempat siswa mengerjakan. Minta siswa menunjukkan layar hasil, atau gunakan 📊 Rekap nilai bila siswa mengerjakan di perangkat sekolah ini.'}</p></div></div>`;
   $('#gClose').onclick = () => $('#guideModal').classList.remove('on');
   $('#shCopy').onclick = () => { try{ navigator.clipboard.writeText(url); toast('📋 Tautan disalin'); }catch(e){} };
 }

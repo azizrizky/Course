@@ -68,7 +68,7 @@ function selesai(db, token){
   if(!S.hasil){
     // soal yang belum dibuka dicatat urut agar pembahasan lengkap
     URUT.forEach(sub => S.soal[sub].forEach((_, n) => { const k = sub + '#' + n; if(!S.urutan.includes(k)) S.urutan.push(k); }));
-    S.hasil = hitung(S); db.hasil[S.id] = S.hasil;
+    S.hasil = hitung(S); S.hasil.kode = S.id.replace(/\W+/g,'-') + '-' + Date.now().toString(36); db.hasil[S.id] = S.hasil; antri(S.hasil);
   }
   return S.hasil;
 }
@@ -124,6 +124,23 @@ const API = {
     const h = selesai(db, token); save(db); return {hasil:h};
   }
 };
+
+/* ---------- kirim nilai ke Google Sheet guru (antrean, dicoba ulang bila gagal) ---------- */
+const API_SHEET = ((window.KUIS_SHEET || {}).sheetApi || '').trim(), QKEY = 'kuis_antrian_sheet';
+window.__KUIS_KIRIM = !!API_SHEET;
+function antri(h){ if(!API_SHEET) return; let q = []; try{ q = JSON.parse(localStorage.getItem(QKEY)) || []; }catch(e){}
+  q.push(Object.assign({kuis:'gerak-dan-gaya', judul:CFG.judul}, h, {bahas:undefined})); try{ localStorage.setItem(QKEY, JSON.stringify(q)); }catch(e){} setTimeout(kirimAntrian, 50); }
+let mengirim = false;
+async function kirimAntrian(){
+  if(!API_SHEET || mengirim) return; let q = []; try{ q = JSON.parse(localStorage.getItem(QKEY)) || []; }catch(e){} if(!q.length) return;
+  mengirim = true; const sisa = [];
+  for(const item of q){ try{ await fetch(API_SHEET, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(item)}); }catch(e){ sisa.push(item); } }
+  try{ localStorage.setItem(QKEY, JSON.stringify(sisa)); }catch(e){} mengirim = false;
+  pesan(sisa.length ? 'Nilai belum terkirim (internet putus). Akan dikirim otomatis saat halaman ini dibuka lagi dengan internet.' : 'Nilai sudah terkirim ke guru ✔');
+}
+function pesan(t, n = 0){ const el = document.getElementById('hasilT'), cari = 'Nilai sedang dikirim ke guru (Google Sheet).';
+  if(el && el.textContent.includes(cari)){ el.textContent = el.textContent.replace(cari, t); return; } if(n < 40) setTimeout(() => pesan(t, n + 1), 250); }
+addEventListener('online', kirimAntrian); setTimeout(kirimAntrian, 1500);
 
 /* ---------- tiruan google.script.run ---------- */
 function runner(ok, no){

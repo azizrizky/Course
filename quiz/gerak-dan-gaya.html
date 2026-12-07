@@ -158,6 +158,7 @@ button,input{font:inherit;font-size:16px}
 
 <div id="loading" class="loading hide">Menyimpan…</div>
 
+<script src="../assets/kuis.js"></script>
 <script src="lokal-gerak-dan-gaya.js"></script>
 <script>
 {
@@ -304,7 +305,7 @@ function akhir(h,catatan){
 function tampilHasil(h,sudah,catatan){
   $('nilai').textContent=h.nilai;
   $('hasilJ').textContent=sudah?'Kamu sudah mengerjakan kuis ini':'Terima kasih, '+h.nama;
-  $('hasilT').textContent=`${h.benar} dari ${h.total} soal benar${h.pel!=null?' · '+h.pel+' pelanggaran':''}. ${sudah?'Kuis hanya bisa dikerjakan satu kali.':(catatan||'')} ${LOKAL?'Nilai tersimpan di perangkat ini — tunjukkan layar ini kepada guru.':'Nilai sudah tercatat oleh guru.'}${LOKAL&&h.waktu?' ('+new Date(h.waktu).toLocaleString('id-ID')+')':''}`;
+  $('hasilT').textContent=`${h.benar} dari ${h.total} soal benar${h.pel!=null?' · '+h.pel+' pelanggaran':''}. ${sudah?'Kuis hanya bisa dikerjakan satu kali.':(catatan||'')} ${LOKAL?(window.__KUIS_KIRIM?'Nilai sedang dikirim ke guru (Google Sheet).':'Nilai tersimpan di perangkat ini — tunjukkan layar ini kepada guru.'):'Nilai sudah tercatat oleh guru.'}${LOKAL&&h.waktu?' ('+new Date(h.waktu).toLocaleString('id-ID')+')':''}`;
   $('perSub').innerHTML=(h.perSub||[]).map(s=>`<div class="r"><span>${esc(s.sub)}</span><span class="m"><i style="width:${s.b/s.t*100}%;background:${WARNA[s.sub]||'#888'}"></i></span><span>${s.b}/${s.t}</span></div>`).join('');
   $('bahas').innerHTML=h.bahas?'<h3>Pembahasan</h3>'+h.bahas.map(q=>`<p><b>${q.no}. ${esc(q.t)}</b><br>Kunci: ${esc(q.kunci)}. <span class="mut">${esc(q.p)}</span></p>`).join(''):'';
   $('mode').textContent='Selesai';tampil('vHasil');if(LOKAL)$('kembaliLab').style.display='';
