@@ -5933,6 +5933,7 @@ async function bankIndex(){ try{ const r = await fetch('data/index.json', {cache
   const pin = (params.get('pin')||'').replace(/\D/g,'');
   if(pin){ show('p-join'); $('#pinInput').value = pin.slice(0,3)+' '+pin.slice(3); pConnect(pin); }
   else if(params.get('join')!==null){ show('p-join'); }
+  else if(params.get('quiz')!==null){ enterDash('siswa', 'quiz'); }
   else show('s-landing');
 })();
 </script>
