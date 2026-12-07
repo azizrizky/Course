@@ -9,7 +9,7 @@ Dasbor bahan ajar IPA Kelas 7 & 8 SMPN 4 Magelang (guru: Nella Alfiani Rofiqoh, 
   - Kelas 7: Bab 1 Hakikat Ilmu Sains dan Metode Ilmiah (termasuk Pengukuran) · Bab 2 Zat dan Perubahannya · Bab 3 Suhu, Kalor dan Pemuaian · Bab 4 Gerak dan Gaya · Bab 5 Klasifikasi Makhluk Hidup (5 kingdom) · Bab 6 Ekologi dan Keanekaragaman Hayati Indonesia · Bab 7 Bumi dan Tata Surya.
   - Kelas 8: Bab 1 Pengenalan Sel · Bab 2 Struktur dan Fungsi Tubuh Makhluk Hidup · Bab 3 Usaha, Energi dan Pesawat Sederhana · Bab 4 Getaran, Gelombang dan Cahaya · Bab 5 Unsur, Senyawa dan Campuran · Bab 6 Struktur Bumi dan Perkembangannya.
   - Narasi Bu Nella punya tombol 🔊/🔇 (narasi suara nyala/mati, tersimpan) dan 💬/🙈 (tampilkan/sembunyikan teks). Di HP, panel materi bisa dikecilkan dan daftar mode bisa digeser.
-- **Quiz**: kuis mandiri siswa (soal acak, batas waktu, anti-pindah tab, satu kali kerja), dikelompokkan per kelas. Saat ini: Kuis Gerak dan Gaya (Kelas 7 Bab 4). Guru: 🔗 Bagikan (QR) dan 📊 Rekap nilai (CSV).
+- **Quiz**: siswa membuka lewat kartu **🏁 Kerjakan Quiz** di halaman depan (tanpa login). Kuis mandiri (soal acak, batas waktu, anti-pindah tab, satu kali kerja), dikelompokkan per kelas. Saat ini: Kuis Gerak dan Gaya (Kelas 7 Bab 4). Guru: 🔗 Bagikan (QR) dan 📊 Rekap nilai (CSV).
 - **Permainan & Kuis**: 8 mode HP siswa + 6 Mode Kelas tanpa HP; materi dipilih per kelas.
 - **Studio Suara**: rekaman narasi Bu Nella untuk semua lab (tersimpan di `voice/<lab>/`).
 - Tema terang/gelap, riwayat kelas & perasaan, sinkron GitHub.

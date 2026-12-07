@@ -449,8 +449,9 @@ kbd{background:var(--bg2);border:1px solid var(--line);border-bottom-width:3px;p
 
 /* ======================= LANDING ======================= */
 .topright{position:fixed;top:14px;right:16px;z-index:40;display:flex;gap:8px}
-.role3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px;width:min(980px,100%)}
-@media(max-width:820px){.role3{grid-template-columns:1fr}}
+.role3{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px;width:min(1240px,100%)}
+@media(max-width:1100px){.role3{grid-template-columns:repeat(2,1fr);width:min(760px,100%)}}
+@media(max-width:600px){.role3{grid-template-columns:1fr}}
 .role3 button{border:2px solid rgba(255,255,255,.15);border-radius:26px;padding:22px;text-align:left;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.25);transition:transform .15s;position:relative;overflow:hidden;min-height:170px}
 .role3 button:hover{transform:translateY(-4px)}
 .role3 button::after{content:"";position:absolute;right:-34px;bottom:-34px;width:130px;height:130px;border:3px solid rgba(255,255,255,.2);border-radius:50%}
@@ -764,6 +765,7 @@ details.help ol{line-height:1.7;font-size:14px}
       <button style="background:linear-gradient(135deg,#0f766e,#1d4ed8)" id="goHost"><div class="e">🧑‍🏫</div><b>Ruang Guru</b><span>Masuk untuk mengelola bahan ajar, permainan, rekaman suara & laporan.</span></button>
       <button style="background:linear-gradient(135deg,#6d28d9,#0891b2)" id="goLab"><div class="e">🔭</div><b>Jelajah Materi</b><span>Siswa: buka slide materi & simulasi 3D IPA Kelas 7–8 tanpa login.</span></button>
       <button style="background:linear-gradient(135deg,#c026d3,#ea580c)" id="goPlayer"><div class="e">🎮</div><b>Gabung Permainan</b><span>Siswa: ketik Kode Kelas dari layar guru, pilih karakter, lalu bermain.</span></button>
+      <button style="background:linear-gradient(135deg,#15803d,#ca8a04)" id="goQuiz"><div class="e">🏁</div><b>Kerjakan Quiz</b><span>Siswa: kerjakan kuis mandiri dari HP/laptop tanpa login — tulis nama &amp; kelas.</span></button>
     </div>
   </div>
 </section>
@@ -5405,6 +5407,7 @@ $('#sideMini').onclick = () => { $('#side').classList.toggle('mini'); store.set(
 if(store.get('lab_sidemini', false)) $('#side').classList.add('mini');
 $('#navJoin').onclick = () => { show('p-join'); setTimeout(() => $('#pinInput').focus(), 100); };
 $('#goLab').onclick = () => enterDash('siswa', 'lab');
+$('#goQuiz').onclick = () => enterDash('siswa', 'quiz');
 
 /* ---------- login dengan animasi ---------- */
 const SAY = ['Halo! Selamat datang di Lab Petualang 👋', 'Siap bereksperimen hari ini? 🧪', 'Ada Lab Virtual 3D yang seru lho! 🪐', 'Masukkan nama pengguna & kata sandi ya 😊'];
@@ -5679,7 +5682,7 @@ function renderQuiz(){
   const list = KUIS.filter(q => kf === 'all' || q.kelas === kf);
   $('#pg-quiz').innerHTML = `<div class="gbar" style="margin-top:18px"><div class="ktabs"><button data-qk="all" class="${kf==='all'?'on':''}">🏁 Semua <small>${KUIS.length} kuis</small></button>${kelasAda.map(k => `<button data-qk="${k}" class="${k===kf?'on':''}">🎓 Kelas ${k} <small>${KUIS.filter(q => q.kelas===k).length} kuis</small></button>`).join('')}</div><div class="sp"></div>
       <span class="muted" style="font-weight:800;font-size:13px">Kuis mandiri · soal acak · batas waktu · anti-pindah tab</span></div>
-    <div class="note" style="margin-bottom:14px">🏁 Kuis dikerjakan siswa sendiri-sendiri di HP/laptop. Bagikan lewat <b>🔗 Bagikan</b> (QR/tautan), lalu siswa menulis nama &amp; kelas. Setiap siswa hanya bisa mengerjakan <b>satu kali</b>; pindah tab atau keluar layar penuh dihitung <b>pelanggaran</b>.</div>
+    <div class="note" style="margin-bottom:14px">${ROLE === 'siswa' ? '🏁 Pilih kuis, tekan <b>▶ Mulai Kuis</b>, lalu tulis nama lengkap &amp; kelasmu dengan benar.' : '🏁 Kuis dikerjakan siswa sendiri-sendiri di HP/laptop lewat tombol <b>🏁 Kerjakan Quiz</b> di halaman depan (tanpa login), atau bagikan lewat <b>🔗 Bagikan</b> (QR/tautan).'} Setiap siswa hanya bisa mengerjakan <b>satu kali</b>; pindah tab atau keluar layar penuh dihitung <b>pelanggaran</b>.</div>
     <div class="slgrid">${list.map(q => `<div class="slcard" style="--c1:${q.warna[0]};--c2:${q.warna[1]}"><div class="slpv" data-qopen="${q.id}"><span class="e">${q.icon}</span><span class="pl">▶</span><span class="kb">Kelas ${q.kelas}${q.bab ? ' · Bab ' + q.bab : ''}</span></div>
       <div class="bd"><h4>${q.bab ? `<small class="babn">BAB ${q.bab} · ${esc(q.materi)}</small>` : ''}${esc(q.judul)}</h4><p>${esc(q.desc)}</p>
       <div class="qz-meta"><span>📋 ${q.soal} soal</span><span>⏱️ ${esc(q.waktu)}</span><span>⚠️ maks. ${q.maxPel} pelanggaran</span></div>
