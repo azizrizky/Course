@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuis Gerak dan Gaya</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#1b1e24;--mut:#5b6270;--line:#e3e6eb;--card:#f5f6f8;--asp:#1d2127;--run:#d9480f;--acc:#ffc928;--ok:#1f9d55;--bad:#d63a3a}
+@media (prefers-color-scheme:dark){:root{--bg:#121418;--ink:#eef0f3;--mut:#a3aab6;--line:#2a2f37;--card:#1b1f25}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(22px,3.4vw,30px)}
+.band{padding:clamp(18px,4vw,44px) max(5vw,16px);max-width:1180px;margin:auto}
+button,input{font:inherit;font-size:16px}
+.btn{min-height:46px;padding:10px 18px;border-radius:12px;border:2px solid transparent;background:var(--run);color:#fff;font-weight:800;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn:focus-visible,input:focus-visible,.pos:focus-visible,.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}.mut{color:var(--mut)}.small{font-size:14px}.warnc{color:var(--bad)}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}
+.brand{font:800 19px "Baloo 2";display:flex;gap:10px;align-items:center}
+.chip{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,4vw,44px);align-items:start}
+.track{background:var(--asp);border-radius:22px;padding:16px 18px;color:#fff}
+.lane{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-bottom:2px dashed rgba(255,255,255,.35)}
+.lane:last-child{border-bottom:0}
+.lname{font:800 17px/1.1 "Baloo 2";display:flex;gap:8px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.poss{display:flex;gap:8px;flex-wrap:wrap}
+.pos{width:54px;height:54px;border-radius:14px;border:0;background:var(--run);color:#fff;font:800 20px "Baloo 2";cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25);transition:transform .15s}
+.pos:hover:not(:disabled){transform:translateY(-3px)}
+.pos:disabled{cursor:default;background:#59616d;color:#d4d8de;box-shadow:none}
+.pos.ok{background:var(--ok)}.pos.no{background:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,24px)}
+.rules{margin:.4em 0 1em;padding-left:1.2em}.rules li{margin:.25em 0}
+.field{display:grid;gap:4px;margin-bottom:12px}
+.field input,.field select{min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.hud{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.stat{font:800 20px "Baloo 2"}.stat small{font:600 14px Nunito;color:var(--mut);display:block}
+.modal{position:fixed;inset:0;background:rgba(10,12,16,.75);display:grid;place-items:center;padding:16px;z-index:20}
+.qbox{background:var(--bg);color:var(--ink);border-radius:22px;width:min(720px,100%);max-height:94vh;overflow:auto;padding:clamp(18px,3vw,30px)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.tag{font-weight:800;font-size:14px;padding:4px 12px;border-radius:99px;color:#fff}
+.timer{font:800 26px "Baloo 2";font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:16px}
+.bar>i{display:block;height:100%;background:var(--acc);transition:width 1s linear}
+.qtext{font-size:19px;font-weight:600;margin:0 0 16px;white-space:pre-wrap}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:17px}
+.opt b{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--asp);color:#fff;font-family:"Baloo 2"}
+.opt:hover:not(:disabled){border-color:var(--run)}
+.opt.pick{border-color:var(--asp)}.opt.ok{border-color:var(--ok)}.opt.no{border-color:var(--bad)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--card)}
+.score{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:24px;align-items:center}
+.ring{font:800 clamp(56px,10vw,84px)/1 "Baloo 2";color:var(--run)}
+.rows{display:grid;gap:10px}
+.r{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px}
+.r .m{height:14px;background:var(--line);border-radius:9px;overflow:hidden}.r .m i{display:block;height:100%}
+.r span:last-child{text-align:right}
+.loading{position:fixed;right:16px;bottom:16px;background:var(--asp);color:#fff;padding:8px 14px;border-radius:99px;font-size:14px;z-index:50}
+@media(max-width:760px){.intro,.score{grid-template-columns:1fr}.lane{grid-template-columns:1fr}.pos{width:48px;height:48px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#d9480f"/><path d="M8 19 Q15 6 22 11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="22" cy="11" r="3" fill="#ffc928"/></svg><span class="jdl">Kuis Gerak dan Gaya</span></div>
+  <div style="display:flex;gap:8px;align-items:center"><a class="chip" id="kembaliLab" href="../" style="display:none;color:inherit;text-decoration:none;font-weight:800">← Lab Petualang</a><span class="chip" id="mode">Memuat…</span></div>
+</header>
+
+<main id="vMasuk" class="band">
+  <div class="intro">
+    <div>
+      <h1 class="jdl">Kuis Gerak dan Gaya</h1>
+      <p class="mut">IPA kelas 7 — kelajuan, kecepatan, percepatan, gaya, dan hukum Newton. Pilih pos di lintasan, soal acak dari sub-materi itu akan muncul.</p>
+      <div class="track" aria-hidden="true">
+        <div class="lane"><div class="lname"><span class="dot" style="background:#d9480f"></span>Kelajuan</div><div class="poss"><span class="pos" style="display:grid;place-items:center">?</span></div></div>
+        <div class="lane"><div class="lname"><span class="dot" style="background:#e8590c"></span>Kecepatan</div><div class="poss"><span class="pos" style="display:grid;place-items:center">?</span></div></div>
+        <div class="lane"><div class="lname"><span class="dot" style="background:#c2255c"></span>Percepatan</div><div class="poss"><span class="pos" style="display:grid;place-items:center">?</span></div></div>
+        <div class="lane"><div class="lname"><span class="dot" style="background:#1c7ed6"></span>Gaya</div><div class="poss"><span class="pos" style="display:grid;place-items:center">?</span></div></div>
+        <div class="lane"><div class="lname"><span class="dot" style="background:#0c8599"></span>Hukum Newton</div><div class="poss"><span class="pos" style="display:grid;place-items:center">?</span></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Sebelum mulai</h2>
+      <ol class="rules">
+        <li>Kuis hanya bisa dikerjakan <b>satu kali</b>. Tulis nama dan kelas dengan benar.</li>
+        <li>Jangan pindah tab, membuka aplikasi lain, atau keluar dari layar penuh — itu dihitung <b>pelanggaran</b>.</li>
+        <li>Batas pelanggaran: <b id="maxPelTxt">3</b>. Jika tercapai, kuis otomatis dikumpulkan.</li>
+        <li>Setiap soal punya batas waktu. Waktu habis = jawaban salah.</li>
+        <li>Menutup atau memuat ulang halaman akan mengakhiri kuis.</li>
+      </ol>
+      <form id="fMasuk">
+        <div class="field"><label for="kelas">Kelas</label>
+          <input id="kelas" required maxlength="20" placeholder="contoh: 7A" autocomplete="off">
+          <select id="kelasSel" class="hide"><option value="">— pilih kelas —</option></select></div>
+        <div class="field"><label for="nama">Nama lengkap</label>
+          <input id="nama" required maxlength="60" placeholder="tulis nama lengkap" autocomplete="off">
+          <select id="namaSel" class="hide" disabled><option value="">— pilih kelas dulu —</option></select></div>
+        <button class="btn" id="btnMulai" type="submit">Mulai kuis</button>
+        <p id="infoMasuk" class="small" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</main>
+
+<main id="vPapan" class="band hide">
+  <div class="hud">
+    <div><h2 id="namaPapan" style="margin:0"></h2><span class="mut small">Klik pos untuk membuka soal acak.</span></div>
+    <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center">
+      <div class="stat"><small>Terjawab</small><span id="hTerjawab">0</span></div>
+      <div class="stat"><small>Pelanggaran</small><span id="hPel">0</span></div>
+      <button class="btn alt" id="btnKumpul">Kumpulkan</button>
+    </div>
+  </div>
+  <div class="track" id="track"></div>
+</main>
+
+<div id="mSoal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="qText">
+  <div class="qbox">
+    <div class="qhead"><span class="tag" id="qTag"></span><span class="timer" id="qTimer"></span></div>
+    <div class="bar"><i id="qBar" style="width:100%"></i></div>
+    <p class="qtext" id="qText"></p>
+    <div class="opts" id="qOpts"></div>
+    <div id="qFb" class="fb hide" aria-live="polite"></div>
+    <div style="margin-top:14px;text-align:right"><button class="btn hide" id="qLanjut">Kembali ke lintasan</button></div>
+  </div>
+</div>
+
+<div id="mAwas" class="modal hide" role="alertdialog" aria-modal="true" aria-labelledby="awasJ" style="z-index:40">
+  <div class="qbox" style="text-align:center">
+    <h2 id="awasJ" class="warnc">Pelanggaran tercatat</h2>
+    <p id="awasT"></p>
+    <button class="btn" id="btnBalik">Kembali ke kuis</button>
+  </div>
+</div>
+
+<div id="mKonfirm" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="konJ" style="z-index:30">
+  <div class="qbox">
+    <h2 id="konJ">Kumpulkan sekarang?</h2>
+    <p id="konT"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn alt" id="konBatal">Batal</button><button class="btn" id="konYa">Ya, kumpulkan</button></div>
+  </div>
+</div>
+
+<main id="vHasil" class="band hide">
+  <div class="card">
+    <div class="score">
+      <div><div class="ring" id="nilai">0</div><div class="mut">nilai akhir</div></div>
+      <div><h2 id="hasilJ"></h2><p id="hasilT" class="mut"></p><div class="rows" id="perSub"></div></div>
+    </div>
+    <div id="bahas" style="margin-top:18px"></div>
+  </div>
+</main>
+
+<div id="loading" class="loading hide">Menyimpan…</div>
+
+<script src="lokal-gerak-dan-gaya.js"></script>
+<script>
+{
+const WARNA={'Kelajuan':'#d9480f','Kecepatan':'#e8590c','Percepatan':'#c2255c','Gaya':'#1c7ed6','Hukum Newton':'#0c8599'};
+const $=id=>document.getElementById(id);
+const LOKAL=!!window.__KUIS_LOKAL;if(LOKAL)$('kembaliLab').style.display='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Panggilan server berurutan (satu per satu) */
+let antri=Promise.resolve(),sibuk=0;
+function run(fn,...args){
+  const p=antri.then(()=>new Promise((ok,no)=>{sibuk++;$('loading').classList.remove('hide');
+    google.script.run.withSuccessHandler(r=>{if(!--sibuk)$('loading').classList.add('hide');ok(r)})
+      .withFailureHandler(e=>{if(!--sibuk)$('loading').classList.add('hide');no(e)})[fn](...args)}));
+  antri=p.catch(()=>{});return p;
+}
+
+let DAFTAR=null;
+$('kelasSel').addEventListener('change',()=>{const k=$('kelasSel').value,n=k&&DAFTAR?DAFTAR[k]||[]:[];
+  $('namaSel').disabled=!n.length;
+  $('namaSel').innerHTML=(n.length?'<option value="">— pilih namamu —</option>':'<option value="">— pilih kelas dulu —</option>')+n.map(x=>`<option>${esc(x)}</option>`).join('')});
+let S=null; // sesi: {token,nama,maxPel,tampil,total,papan,status:{sub:[]},terjawab,pel,aktif}
+let tmr=null,qNow=null,fsAktif=false;
+
+run('infoAwal').then(i=>{
+  document.querySelectorAll('.jdl').forEach(e=>e.textContent=i.judul);document.title=i.judul;
+  $('maxPelTxt').textContent=i.maxPel;
+  $('mode').textContent=i.buka?'Siap':'Kuis ditutup';
+  if(!i.buka){$('infoMasuk').textContent='Kuis sedang ditutup oleh guru.';$('btnMulai').disabled=true}
+  DAFTAR=i.daftar;
+  if(DAFTAR){
+    ['kelas','nama'].forEach(x=>{$(x).classList.add('hide');$(x).required=false;$(x+'Sel').classList.remove('hide');$(x+'Sel').required=true});
+    $('kelasSel').innerHTML='<option value="">— pilih kelas —</option>'+Object.keys(DAFTAR).sort().map(k=>`<option>${esc(k)}</option>`).join('');
+  }
+}).catch(()=>$('mode').textContent='Gagal memuat');
+
+/* ---------- Masuk ---------- */
+$('fMasuk').addEventListener('submit',async e=>{
+  e.preventDefault();$('btnMulai').disabled=true;$('infoMasuk').textContent='Menyiapkan kuis…';$('infoMasuk').className='small';
+  await layarPenuh();
+  try{
+    const nama=DAFTAR?$('namaSel').value:$('nama').value,kelas=DAFTAR?$('kelasSel').value:$('kelas').value;
+    const r=await run('login',nama,kelas);
+    if(r.err){$('infoMasuk').textContent=r.err;$('infoMasuk').className='small warnc';$('btnMulai').disabled=false;keluarFs();return}
+    if(r.sudah){keluarFs();tampilHasil({nama:r.nama,nilai:r.nilai,benar:r.benar,total:r.total},true);return}
+    S=Object.assign(r,{status:{},terjawab:0,pel:0,aktif:true});r.papan.forEach(p=>S.status[p.sub]=[]);
+    $('namaPapan').textContent=r.nama+' · '+r.kelas;$('mode').textContent='Sedang mengerjakan';
+    hud();gambar();tampil('vPapan');penjaga(true);$('kembaliLab').style.display='none';
+  }catch(err){$('infoMasuk').textContent='Gagal terhubung. Coba lagi.';$('btnMulai').disabled=false}
+});
+async function layarPenuh(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();fsAktif=true}}catch(e){fsAktif=false}}
+function keluarFs(){try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}fsAktif=false}
+function tampil(v){['vMasuk','vPapan','vHasil'].forEach(x=>$(x).classList.toggle('hide',x!==v))}
+function hud(){$('hTerjawab').textContent=S.terjawab+'/'+S.total;$('hPel').textContent=S.pel+'/'+S.maxPel;$('hPel').classList.toggle('warnc',S.pel>0)}
+function gambar(){
+  $('track').innerHTML=S.papan.map(p=>{const st=S.status[p.sub];
+    const pos=Array.from({length:p.n},(_,i)=>{const r=st[i];const cls=r?(S.tampil?(r==='b'?'ok':'no'):''):'';
+      return `<button class="pos ${cls}" data-s="${esc(p.sub)}" data-i="${i}" ${r||st.length!==i?'disabled':''} aria-label="${esc(p.sub)} pos ${i+1}">${i+1}</button>`}).join('');
+    return `<div class="lane"><div class="lname"><span class="dot" style="background:${WARNA[p.sub]||'#888'}"></span>${esc(p.sub)}</div><div class="poss">${pos}</div></div>`}).join('');
+}
+
+/* ---------- Soal ---------- */
+$('track').addEventListener('click',async e=>{
+  const b=e.target.closest('.pos');if(!b||b.disabled||!S.aktif||qNow)return;
+  b.disabled=true;
+  try{
+    const q=await run('buka',S.token,b.dataset.s);
+    if(q.selesai){return akhir(q.hasil,'')}
+    if(q.err){b.disabled=false;return}
+    qNow={sub:b.dataset.s,pos:+b.dataset.i,d:q.d,t0:Date.now(),dijawab:false};
+    $('qTag').textContent=q.sub;$('qTag').style.background=WARNA[q.sub]||'#555';
+    $('qText').textContent=q.t;
+    $('qOpts').innerHTML=q.opsi.map((o,n)=>`<button class="opt" data-v="${o.v}"><b>${'ABCD'[n]}</b><span>${esc(o.teks)}</span></button>`).join('');
+    $('qFb').classList.add('hide');$('qLanjut').classList.add('hide');$('mSoal').classList.remove('hide');
+    tick();tmr=setInterval(tick,500);
+  }catch(err){b.disabled=false;sesiGagal(err)}
+});
+function tick(){
+  const sisa=Math.max(0,Math.ceil(qNow.d-(Date.now()-qNow.t0)/1000));
+  $('qTimer').textContent=sisa;$('qTimer').classList.toggle('warnc',sisa<=5);$('qBar').style.width=(sisa/qNow.d*100)+'%';
+  if(sisa<=0)jawab(null);
+}
+$('qOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&!b.disabled){b.classList.add('pick');jawab(+b.dataset.v)}});
+async function jawab(v){
+  if(!qNow||qNow.dijawab)return;qNow.dijawab=true;clearInterval(tmr);
+  $('qOpts').querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  const fb=$('qFb');fb.classList.remove('hide');fb.textContent='Menyimpan jawaban…';
+  try{
+    const r=await run('jawab',S.token,v);
+    if(r.err){fb.textContent=r.err}
+    S.terjawab=r.terjawab??S.terjawab;
+    S.status[qNow.sub][qNow.pos]=r.benar?'b':'s';
+    if(S.tampil&&r.kunci!==undefined){
+      $('qOpts').querySelectorAll('.opt').forEach(b=>{const x=+b.dataset.v;if(x===r.kunci)b.classList.add('ok');else if(x===v)b.classList.add('no')});
+      fb.innerHTML=`<b style="color:${r.benar?'var(--ok)':'var(--bad)'}">${r.habis||v===null?'Waktu habis.':r.benar?'Benar!':'Belum tepat.'}</b> ${esc(r.p)}`;
+    }else fb.textContent=(r.habis||v===null)?'Waktu habis. Jawaban dianggap salah.':'Jawaban tersimpan.';
+    hud();
+    if(r.selesai){S.hasilAkhir=r.hasil}
+    $('qLanjut').textContent=r.selesai?'Lihat hasil':'Kembali ke lintasan';
+    $('qLanjut').classList.remove('hide');$('qLanjut').focus();
+  }catch(err){S.status[qNow.sub][qNow.pos]='s';$('qLanjut').classList.remove('hide');sesiGagal(err)}
+}
+$('qLanjut').addEventListener('click',()=>{
+  $('mSoal').classList.add('hide');qNow=null;
+  if(S.hasilAkhir)return akhir(S.hasilAkhir,'Semua soal sudah dijawab.');
+  gambar();
+});
+
+/* ---------- Penjaga ---------- */
+let terakhir=0;
+async function langgar(alasan){
+  if(!S||!S.aktif)return;
+  const now=Date.now();if(now-terakhir<1500)return;terakhir=now;
+  S.pel++;hud();$('awasJ').textContent='Pelanggaran tercatat';
+  $('awasT').textContent=alasan+'. Pelanggaran ke-'+S.pel+' dari '+S.maxPel+'. Jika mencapai batas, kuis dikumpulkan otomatis.';
+  $('mAwas').classList.remove('hide');
+  try{const r=await run('langgar',S.token,alasan);S.pel=r.pel??S.pel;hud();if(r.selesai)akhir(r.hasil,'Kuis dikumpulkan otomatis karena batas pelanggaran tercapai.')}catch(err){}
+}
+const onVis=()=>{if(document.hidden)langgar('Kamu berpindah tab atau aplikasi')};
+const onBlur=()=>setTimeout(()=>{if(!document.hasFocus()&&!document.hidden)langgar('Kamu membuka jendela lain')},300);
+const onFs=()=>{if(fsAktif&&!document.fullscreenElement&&S&&S.aktif)langgar('Kamu keluar dari layar penuh')};
+const blok=e=>{if(S&&S.aktif)e.preventDefault()};
+const onKey=e=>{if(!S||!S.aktif)return;const k=(e.key||'').toLowerCase();if(e.ctrlKey||e.metaKey||e.altKey||['f12','f5','printscreen'].includes(k))e.preventDefault()};
+const onUnload=e=>{if(S&&S.aktif){e.preventDefault();e.returnValue=''}};
+function penjaga(on){
+  const f=on?'addEventListener':'removeEventListener';
+  document[f]('visibilitychange',onVis);window[f]('blur',onBlur);document[f]('fullscreenchange',onFs);
+  ['contextmenu','copy','cut','paste','selectstart','dragstart'].forEach(t=>document[f](t,blok));
+  document[f]('keydown',onKey,true);window[f]('beforeunload',onUnload);
+  document.body.style.userSelect=on?'none':'';
+}
+$('btnBalik').addEventListener('click',async()=>{if(fsAktif||document.fullscreenEnabled)await layarPenuh();$('mAwas').classList.add('hide')});
+
+/* ---------- Kumpulkan & hasil ---------- */
+$('btnKumpul').addEventListener('click',()=>{const sisa=S.total-S.terjawab;$('konT').textContent=sisa?sisa+' soal belum dibuka dan akan dianggap salah.':'Semua soal sudah dijawab.';$('mKonfirm').classList.remove('hide')});
+$('konBatal').addEventListener('click',()=>$('mKonfirm').classList.add('hide'));
+$('konYa').addEventListener('click',async()=>{$('mKonfirm').classList.add('hide');try{const r=await run('kumpul',S.token);akhir(r.hasil,'Dikumpulkan.')}catch(err){sesiGagal(err)}});
+
+function akhir(h,catatan){
+  if(S){S.aktif=false}clearInterval(tmr);qNow=null;
+  ['mSoal','mAwas','mKonfirm'].forEach(m=>$(m).classList.add('hide'));
+  penjaga(false);keluarFs();tampilHasil(h,false,catatan);
+}
+function tampilHasil(h,sudah,catatan){
+  $('nilai').textContent=h.nilai;
+  $('hasilJ').textContent=sudah?'Kamu sudah mengerjakan kuis ini':'Terima kasih, '+h.nama;
+  $('hasilT').textContent=`${h.benar} dari ${h.total} soal benar${h.pel!=null?' · '+h.pel+' pelanggaran':''}. ${sudah?'Kuis hanya bisa dikerjakan satu kali.':(catatan||'')} ${LOKAL?'Nilai tersimpan di perangkat ini — tunjukkan layar ini kepada guru.':'Nilai sudah tercatat oleh guru.'}${LOKAL&&h.waktu?' ('+new Date(h.waktu).toLocaleString('id-ID')+')':''}`;
+  $('perSub').innerHTML=(h.perSub||[]).map(s=>`<div class="r"><span>${esc(s.sub)}</span><span class="m"><i style="width:${s.b/s.t*100}%;background:${WARNA[s.sub]||'#888'}"></i></span><span>${s.b}/${s.t}</span></div>`).join('');
+  $('bahas').innerHTML=h.bahas?'<h3>Pembahasan</h3>'+h.bahas.map(q=>`<p><b>${q.no}. ${esc(q.t)}</b><br>Kunci: ${esc(q.kunci)}. <span class="mut">${esc(q.p)}</span></p>`).join(''):'';
+  $('mode').textContent='Selesai';tampil('vHasil');if(LOKAL)$('kembaliLab').style.display='';
+}
+function sesiGagal(err){
+  const m=String(err&&err.message||err||'');
+  $('awasJ').textContent='Koneksi bermasalah';
+  $('awasT').textContent=m.includes('Sesi')?m:'Jawaban belum tersimpan. Periksa internet lalu klik tombol di bawah.';
+  $('mAwas').classList.remove('hide');
+}
+}
+</script>
+</body>
+</html>

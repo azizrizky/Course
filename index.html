@@ -609,6 +609,10 @@ kbd{background:var(--bg2);border:1px solid var(--line);border-bottom-width:3px;p
 .labcard .pv .kbadge{position:absolute;left:12px;bottom:12px;background:linear-gradient(90deg,#0d9488,#7c3aed);color:#fff;border-radius:999px;padding:3px 10px;font-weight:900;font-size:12px}
 .labcard .pv.noimg{display:grid;place-items:center;font-size:84px;background:radial-gradient(circle at 30% 30%,rgba(45,212,191,.35),transparent 60%),linear-gradient(135deg,#0b1c3d,#3b1a7a)}
 .labcard .meta{display:flex;gap:12px;font-weight:800;font-size:12.5px;color:var(--muted)}
+.qz-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:800;color:var(--muted);margin:4px 0 10px}
+.qz-soon{border:2px dashed var(--line);border-radius:24px;display:grid;place-items:center;text-align:center;padding:28px;color:var(--muted);min-height:260px}
+.qz-soon b{display:block;font-size:42px;margin-bottom:6px}
+.qz-tbl{width:100%;border-collapse:collapse;font-size:14px}.qz-tbl th,.qz-tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}.qz-tbl td.n{text-align:right;font-weight:800}
 .slgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
 .slcard{background:var(--panel);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .2s}
 .slcard:hover{transform:translateY(-4px)}
@@ -801,6 +805,7 @@ details.help ol{line-height:1.7;font-size:14px}
     <button class="navi" data-nav="slides"><span class="ni">📽️</span><span>Slide Materi</span><span class="nb">13</span></button>
     <button class="navi" data-nav="lab"><span class="ni">🔬</span><span>Lab 3D &amp; Kuis</span><span class="nb">7·8</span></button>
     <button class="navi" data-nav="lkpd"><span class="ni">📝</span><span>LKPD</span><span class="nb">Word</span></button>
+    <button class="navi" data-nav="quiz"><span class="ni">🏁</span><span>Quiz</span><span class="nb" id="quizCount">1</span></button>
     <div class="navh" data-role="guru">Di Kelas</div>
     <button class="navi" data-nav="mood" data-role="guru"><span class="ni">😊</span><span>Cek Perasaan</span><span class="nb">3D</span></button>
     <button class="navi" data-nav="games" data-role="guru"><span class="ni">🎮</span><span>Permainan &amp; Kuis</span></button>
@@ -827,6 +832,7 @@ details.help ol{line-height:1.7;font-size:14px}
     <div class="page" id="pg-slides"></div>
     <div class="page" id="pg-lab"></div>
     <div class="page" id="pg-lkpd"></div>
+    <div class="page" id="pg-quiz"></div>
     <div class="page" id="pg-viewer"><div class="viewer"><div class="vbar">
         <button class="btn sm ghost" id="vBack">← Kembali</button><b class="fred" style="font-size:22px" id="vTitle"></b><span class="slowhint" id="vSlow">🐢 Gambar tersendat? Coba kualitas <b>Standar</b> atau <b>Hemat</b>.</span><div class="sp"></div>
         <span class="muted" style="font-weight:800;font-size:13px">Kualitas:</span><div class="chips" id="vQual"></div>
@@ -3302,6 +3308,7 @@ var qrcode = function() {
 <script src="assets/lkpd_sub.js?v=20261109e"></script>
 <script src="assets/lkpd_editor.js?v=20261109e"></script>
 <script src="assets/lkpd_docx_web.js?v=20261109e"></script>
+<script src="assets/kuis.js?v=20261207a"></script>
 <script>
 /* ============================================================
    DATA MATERI — tambahkan materi lain di MATERI di bawah ini
@@ -5354,7 +5361,7 @@ const SIMS = Object.entries(MATERI).map(([mid, m]) => { const x = SIM_EXTRA[mid]
     thumb:x.thumb || ('assets/thumbs/' + mid + '.jpg'), desc:x.desc || m.desc, tags:x.tags || ['3D', ...modes.slice(0,3)], dur:x.dur || '20–30 menit'}; });
 const SIM_SOON = [];
 const simOfMateri = mid => SIMS.find(s => s.materiId === mid);
-const PAGES = {lkpd:['📝','LKPD'], home:['🏠','Beranda'], mood:['😊','Cek Perasaan Kelas'], slides:['📽️','Slide Materi'], lab:['🔬','Lab 3D & Kuis'], viewer:['🔬','Lab 3D & Kuis'], games:['🎮','Permainan & Kuis'], bank:['📚','Bank Soal'], studio:['🎙️','Studio Suara'], history:['📈','Riwayat Kelas'], settings:['⚙️','Pengaturan']};
+const PAGES = {quiz:['🏁','Quiz'], lkpd:['📝','LKPD'], home:['🏠','Beranda'], mood:['😊','Cek Perasaan Kelas'], slides:['📽️','Slide Materi'], lab:['🔬','Lab 3D & Kuis'], viewer:['🔬','Lab 3D & Kuis'], games:['🎮','Permainan & Kuis'], bank:['📚','Bank Soal'], studio:['🎙️','Studio Suara'], history:['📈','Riwayat Kelas'], settings:['⚙️','Pengaturan']};
 let ROLE = 'guru', CURPAGE = 'home', CURSIM = null;
 
 /* ---------- tema ---------- */
@@ -5380,7 +5387,7 @@ function enterDash(role, page){
   show('s-setup'); nav(page || (role === 'siswa' ? 'lab' : 'home'));
 }
 function nav(p){
-  if(ROLE === 'siswa' && !['lab','viewer','slides','lkpd'].includes(p)) p = 'lab';
+  if(ROLE === 'siswa' && !['lab','viewer','slides','lkpd','quiz'].includes(p)) p = 'lab';
   if(CURPAGE === 'viewer' && p !== 'viewer'){ const f = $('#vFrame'); if(f) f.src = 'about:blank'; }
   if(CURPAGE === 'mood' && p !== 'mood'){ const f = $('#mdFrame'); if(f) f.src = 'about:blank'; }
   CURPAGE = p;
@@ -5389,7 +5396,7 @@ function nav(p){
   $('#pageTitle').textContent = p === 'viewer' && CURSIM ? (VMODE === 'slide' ? '📽️ ' + CURSIM.materi : CURSIM.title) : PAGES[p][1];
   $('#crumb').textContent = 'Lab Petualang' + (p === 'viewer' && CURSIM ? ` › Kelas ${CURSIM.kelas} › ${CURSIM.materi}${VMODE === 'slide' ? ' › Slide' : ' › Lab 3D'}` : '');
   $('#side').classList.remove('open');
-  ({home:renderHome, mood:renderMood, slides:renderSlides, lab:renderLab, games:renderSetup, bank:() => renderBank(), studio:renderStudio, history:renderHistory, settings:renderSettings, lkpd:() => renderLkpd()})[p]?.();
+  ({home:renderHome, mood:renderMood, slides:renderSlides, lab:renderLab, games:renderSetup, bank:() => renderBank(), studio:renderStudio, history:renderHistory, settings:renderSettings, lkpd:() => renderLkpd(), quiz:renderQuiz})[p]?.();
   scrollTo(0,0);
 }
 $$('[data-nav]').forEach(b => b.onclick = () => { SFX.click(); nav(b.dataset.nav); });
@@ -5663,6 +5670,56 @@ function renderSlides(){
   $$('#pg-slides [data-slide]').forEach(b => b.onclick = () => openSlide(b.dataset.slide));
   bindCommon($('#pg-slides'));
 }
+/* ---------- QUIZ (daftar kuis dari assets/kuis.js) ---------- */
+const KUIS = window.KUIS_LIST || [];
+const quizBase = () => (SET.publicUrl || (/^https?:$/.test(location.protocol) ? location.href.split(/[?#]/)[0] : '')).replace(/index\.html$/,'').replace(/\/?$/,'/');
+const quizURL = q => q.gas || (quizBase() ? new URL(q.file, quizBase()).href : q.file);
+function renderQuiz(){
+  const kf = store.get('lab_quiz_k', 'all'), kelasAda = [...new Set(KUIS.map(q => q.kelas))].sort();
+  const list = KUIS.filter(q => kf === 'all' || q.kelas === kf);
+  $('#pg-quiz').innerHTML = `<div class="gbar" style="margin-top:18px"><div class="ktabs"><button data-qk="all" class="${kf==='all'?'on':''}">🏁 Semua <small>${KUIS.length} kuis</small></button>${kelasAda.map(k => `<button data-qk="${k}" class="${k===kf?'on':''}">🎓 Kelas ${k} <small>${KUIS.filter(q => q.kelas===k).length} kuis</small></button>`).join('')}</div><div class="sp"></div>
+      <span class="muted" style="font-weight:800;font-size:13px">Kuis mandiri · soal acak · batas waktu · anti-pindah tab</span></div>
+    <div class="note" style="margin-bottom:14px">🏁 Kuis dikerjakan siswa sendiri-sendiri di HP/laptop. Bagikan lewat <b>🔗 Bagikan</b> (QR/tautan), lalu siswa menulis nama &amp; kelas. Setiap siswa hanya bisa mengerjakan <b>satu kali</b>; pindah tab atau keluar layar penuh dihitung <b>pelanggaran</b>.</div>
+    <div class="slgrid">${list.map(q => `<div class="slcard" style="--c1:${q.warna[0]};--c2:${q.warna[1]}"><div class="slpv" data-qopen="${q.id}"><span class="e">${q.icon}</span><span class="pl">▶</span><span class="kb">Kelas ${q.kelas}${q.bab ? ' · Bab ' + q.bab : ''}</span></div>
+      <div class="bd"><h4>${q.bab ? `<small class="babn">BAB ${q.bab} · ${esc(q.materi)}</small>` : ''}${esc(q.judul)}</h4><p>${esc(q.desc)}</p>
+      <div class="qz-meta"><span>📋 ${q.soal} soal</span><span>⏱️ ${esc(q.waktu)}</span><span>⚠️ maks. ${q.maxPel} pelanggaran</span></div>
+      <div class="tags">${q.subs.map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>
+      <div class="act"><button class="btn sm amber" data-qopen="${q.id}">▶ Mulai Kuis</button><button class="btn sm cyan" data-qshare="${q.id}" data-role="guru">🔗 Bagikan</button><button class="btn sm ghost" data-qrekap="${q.id}" data-role="guru">📊 Rekap nilai</button></div></div></div>`).join('')}
+      <div class="qz-soon"><div><b>➕</b><span style="font-weight:800">Kuis berikutnya segera hadir</span><br><small>Kuis baru akan muncul di sini, dikelompokkan per kelas.</small></div></div></div>`;
+  $$('#pg-quiz [data-qk]').forEach(b => b.onclick = () => { store.set('lab_quiz_k', b.dataset.qk); SFX.click(); renderQuiz(); });
+  $$('#pg-quiz [data-qopen]').forEach(b => b.onclick = () => { SFX.click(); const q = KUIS.find(x => x.id === b.dataset.qopen); const w = window.open(quizURL(q), '_blank'); if(!w) location.href = quizURL(q); });
+  $$('#pg-quiz [data-qshare]').forEach(b => b.onclick = () => shareQuiz(b.dataset.qshare));
+  $$('#pg-quiz [data-qrekap]').forEach(b => b.onclick = () => rekapQuiz(b.dataset.qrekap));
+  bindCommon($('#pg-quiz'));
+}
+function shareQuiz(id){
+  const q = KUIS.find(x => x.id === id), url = quizURL(q);
+  let qr = ''; try{ const c = qrcode(0,'M'); c.addData(url); c.make(); qr = c.createSvgTag(6,2); }catch(e){}
+  $('#guideModal').classList.add('on');
+  $('#guideBox').innerHTML = `<div class="gbar" style="margin-top:0"><h3 style="margin:0">🔗 Bagikan ${esc(q.judul)} ke siswa</h3><div class="sp"></div><button class="btn sm ghost" id="gClose">✕ Tutup</button></div>
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center"><div style="background:#fff;border-radius:18px;padding:10px;width:260px">${qr}</div>
+    <div><p style="font-weight:700">Siswa scan QR ini atau membuka tautan berikut di HP/laptop, lalu menulis nama &amp; kelas:</p><input class="inp" value="${esc(url)}" readonly onclick="this.select()">
+    <div class="gbar"><button class="btn" id="shCopy">📋 Salin tautan</button></div><p class="muted" style="font-size:13px">${q.gas ? 'Kuis terhubung ke Google Apps Script: nilai semua siswa masuk ke spreadsheet guru.' : 'Nilai tersimpan di perangkat tempat siswa mengerjakan. Minta siswa menunjukkan layar hasil, atau gunakan 📊 Rekap nilai bila siswa mengerjakan di perangkat sekolah ini.'}</p></div></div>`;
+  $('#gClose').onclick = () => $('#guideModal').classList.remove('on');
+  $('#shCopy').onclick = () => { try{ navigator.clipboard.writeText(url); toast('📋 Tautan disalin'); }catch(e){} };
+}
+function rekapQuiz(id){
+  const q = KUIS.find(x => x.id === id); let db = {}; try{ db = JSON.parse(localStorage.getItem(q.storeKey)) || {}; }catch(e){}
+  const rows = Object.values(db.hasil || {}).sort((a, b) => (a.kelas + a.nama).localeCompare(b.kelas + b.nama, 'id'));
+  const rata = rows.length ? Math.round(rows.reduce((s, r) => s + r.nilai, 0) / rows.length) : 0;
+  $('#guideModal').classList.add('on');
+  $('#guideBox').innerHTML = `<div class="gbar" style="margin-top:0"><h3 style="margin:0">📊 Rekap nilai · ${esc(q.judul)}</h3><div class="sp"></div><button class="btn sm ghost" id="gClose">✕ Tutup</button></div>
+    <p class="muted" style="font-size:13px;margin-top:0">Hasil kuis yang dikerjakan di <b>perangkat ini</b>${rows.length ? ` · ${rows.length} siswa · rata-rata <b>${rata}</b>` : ''}.</p>
+    ${rows.length ? `<div style="max-height:55vh;overflow:auto"><table class="qz-tbl"><tr><th>Kelas</th><th>Nama</th><th>Nilai</th><th>Benar</th><th>Pelanggaran</th><th>Waktu</th></tr>${rows.map(r => `<tr><td>${esc(r.kelas)}</td><td>${esc(r.nama)}</td><td class="n">${r.nilai}</td><td class="n">${r.benar}/${r.total}</td><td class="n">${r.pel}</td><td>${r.waktu ? new Date(r.waktu).toLocaleString('id-ID') : '-'}</td></tr>`).join('')}</table></div>
+    <div class="gbar"><button class="btn" id="qzCsv">⬇️ Unduh Excel (CSV)</button><button class="btn ghost" id="qzDel">🗑️ Hapus semua hasil di perangkat ini</button></div>` : '<div class="note">Belum ada hasil kuis di perangkat ini.</div>'}`;
+  $('#gClose').onclick = () => $('#guideModal').classList.remove('on');
+  if(!rows.length) return;
+  $('#qzCsv').onclick = () => { const c = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', subs = q.subs;
+    const csv = [['Kelas','Nama','Nilai','Benar','Total','Pelanggaran',...subs,'Waktu'].map(c).join(';'), ...rows.map(r => [r.kelas, r.nama, r.nilai, r.benar, r.total, r.pel, ...subs.map(s => { const x = (r.perSub || []).find(p => p.sub === s); return x ? x.b + '/' + x.t : ''; }), r.waktu ? new Date(r.waktu).toLocaleString('id-ID') : ''].map(c).join(';'))].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], {type:'text/csv'})); a.download = 'Rekap-' + q.id + '.csv'; a.click(); };
+  $('#qzDel').onclick = () => { if(!confirm('Hapus semua hasil ' + q.judul + ' di perangkat ini? Siswa bisa mengerjakan ulang.')) return; try{ localStorage.removeItem(q.storeKey); }catch(e){} rekapQuiz(id); };
+}
+if($('#quizCount')) $('#quizCount').textContent = KUIS.length;
 function renderVQual(){ $('#vQual').innerHTML = [['hemat','Hemat'],['std','Standar'],['hd','HD']].map(([v,l]) => `<button class="chip ${v===qualOf()?'on':''}" data-q="${v}">${l}</button>`).join('');
   $$('#vQual [data-q]').forEach(b => b.onclick = () => { store.set('lab_quality_pref', b.dataset.q); try{ localStorage.setItem('lab_quality', b.dataset.q); }catch(e){} renderVQual(); $('#vSlow').style.display = 'none'; $('#vFrame').src = simURL(CURSIM); }); }
 $('#vBack').onclick = () => nav(VMODE === 'slide' ? 'slides' : 'lab');
