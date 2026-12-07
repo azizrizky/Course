@@ -19,7 +19,7 @@
          tersimpan di perangkat tempat siswa mengerjakan.
    ============================================================ */
 window.KUIS_SHEET = {
-  sheetApi: '',
+  sheetApi: 'https://script.google.com/macros/s/AKfycbx9nt3iI67ZX21ptG4_t7vFXRxbS3B-pbYrw5qIz9qyf4ypyKe-zClClIiwfZvEejPTBw/exec',
   sheetUrl: 'https://docs.google.com/spreadsheets/d/1gVrNV7velgfcwGBrvGKeezyEkVfqhNC5Ryn3XbXwrk0/edit'
 };
 
